@@ -1,5 +1,6 @@
 import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
 import prettier from "eslint-config-prettier";
+import storybook from "eslint-plugin-storybook";
 import { plugin as queryPlugin } from "@tanstack/eslint-plugin-query";
 
 const config = [
@@ -8,6 +9,7 @@ const config = [
   },
   ...nextCoreWebVitals,
   ...queryPlugin.configs["flat/recommended"],
+  ...storybook.configs["flat/recommended"],
   prettier,
 ];
 
