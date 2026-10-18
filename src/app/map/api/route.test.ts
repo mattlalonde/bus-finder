@@ -55,7 +55,7 @@ describe("bus route API", () => {
     );
 
     expect(response.status).toBe(200);
-    expect(busRouteData).toHaveBeenCalledWith(51.5, -0.1, 200);
+    expect(busRouteData).toHaveBeenCalledWith(51.5, -0.1, 200, "radius");
   });
 
   test("rejects a postcode that geocodes outside London", async () => {

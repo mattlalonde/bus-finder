@@ -58,6 +58,25 @@ describe("getBusRouteData", () => {
     );
   });
 
+  test("clips stops to the radius and keeps a stable colour for the full route", async () => {
+    const fetchMock = vi.fn(async (url: string) => {
+      if (String(url).includes("/Place")) {
+        return jsonResponse({
+          places: [{ id: "stop-1", lines: [{ id: "24" }] }],
+        });
+      }
+      return jsonResponse(lineResponse("24"));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const clipped = await getBusRouteData(51.5, -0.1, 500);
+    const full = await getBusRouteData(51.5, -0.1, 500, "full");
+
+    expect(clipped.lineData[0].stops).toHaveLength(1);
+    expect(full.lineData[0].stops).toHaveLength(2);
+    expect(clipped.lineData[0].colour).toEqual(full.lineData[0].colour);
+  });
+
   test("sends the TfL app key when it is configured", async () => {
     process.env.TFL_APP_KEY = "secret";
     const fetchMock = vi.fn(async (url: string) => {

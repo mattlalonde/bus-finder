@@ -1,7 +1,7 @@
 import { clampRadius, DEFAULT_RADIUS } from "../searchParams";
 import { isInsideLondon, parseLatLng } from "./location";
 import { getLatLngFromPostcode } from "./postcodes";
-import { getBusRouteData } from "./tfl";
+import { getBusRouteData, RouteExtent } from "./tfl";
 
 function errorResponse(message: string) {
   return Response.json({ error: message }, { status: 400 });
@@ -11,6 +11,8 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const searchType = searchParams.get("searchType");
   const searchFor = searchParams.get("searchFor");
+  const extent: RouteExtent =
+    searchParams.get("extent") === "full" ? "full" : "radius";
   const radius = clampRadius(
     Number.parseInt(searchParams.get("radius") ?? `${DEFAULT_RADIUS}`, 10)
   );
@@ -52,7 +54,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const data = await getBusRouteData(latitude, longitude, radius);
+    const data = await getBusRouteData(latitude, longitude, radius, extent);
     return Response.json({ data });
   } catch (error) {
     return errorResponse(`Could not load bus routes - ${error}`);

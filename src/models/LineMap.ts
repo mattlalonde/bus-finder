@@ -1,4 +1,4 @@
-import { RgbColor } from "polished/lib/types/color";
+import { RgbColour } from "@/app/map/api/colour";
 
 export type LineStop = {
   type: "line-stop";
@@ -22,7 +22,7 @@ export type LineDataItem = {
   lineName: string;
   branchId: number;
   direction: string;
-  colour: RgbColor;
+  colour: RgbColour;
   path: [longitude: number, latitude: number][];
   stops: LineStop[];
 };
