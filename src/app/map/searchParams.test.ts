@@ -19,6 +19,26 @@ describe("search params", () => {
     );
   });
 
+  test("adds extent only for a full-route search", () => {
+    expect(
+      busRouteApiUrl({
+        searchType: "latlng",
+        searchFor: "51.5,-0.1",
+        radius: "500",
+        extent: "full",
+      })
+    ).toBe("/map/api?searchType=latlng&searchFor=51.5%2C-0.1&radius=500&extent=full");
+
+    expect(
+      busRouteApiUrl({
+        searchType: "latlng",
+        searchFor: "51.5,-0.1",
+        radius: "500",
+        extent: "radius",
+      })
+    ).toBe("/map/api?searchType=latlng&searchFor=51.5%2C-0.1&radius=500");
+  });
+
   test("clamps the radius to the supported range", () => {
     expect(clampRadius(50)).toBe(200);
     expect(clampRadius(5000)).toBe(1500);

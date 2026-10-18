@@ -21,6 +21,7 @@ import {
   isLineStop,
 } from "@/models/LineMap";
 import { LatLngPair } from "@/models/LatLngPair";
+import { routeKey } from "./legendRows";
 
 export interface BusMapProps {
   lineData: LineData;
@@ -39,15 +40,26 @@ const pathStyleExtension = new PathStyleExtension({ dash: true });
 
 type MapStop = LineStop & {
   colour: LineDataItem["colour"];
+  routeKey: string;
 };
+
+function colourFor(line: { colour: LineDataItem["colour"]; routeKey: string }, focusedKey: string | null) {
+  const alpha = !focusedKey || line.routeKey === focusedKey ? 255 : 70;
+  return [line.colour.red, line.colour.green, line.colour.blue, alpha] as const;
+}
 
 export function BusMap({
   lineData,
   lat,
   lng,
   radius,
+  hiddenKeys = [],
+  focusedKey = null,
   onSelectLocation,
-}: BusMapProps) {
+}: BusMapProps & {
+  hiddenKeys?: string[];
+  focusedKey?: string | null;
+}) {
   const [mapIsReady, setMapIsReady] = useState(false);
   const handleTilesLoaded = useCallback(() => setMapIsReady(true), []);
 
@@ -69,16 +81,24 @@ export function BusMap({
   );
 
   const lineLayers = useMemo(() => {
-    const stops: MapStop[] = lineData.flatMap((line) =>
-      line.stops.map((stop) => ({ ...stop, colour: line.colour }))
+    const visibleLines = lineData.filter(
+      (line) => !hiddenKeys.includes(routeKey(line))
+    );
+    const stops: MapStop[] = visibleLines.flatMap((line) =>
+      line.stops.map((stop) => ({
+        ...stop,
+        colour: line.colour,
+        routeKey: routeKey(line),
+      }))
     );
 
     return [
       new PathLayer<LineDataItem>({
         id: "path-layer",
-        data: lineData,
+        data: visibleLines,
         getPath: (line) => line.path,
-        getColor: (line) => [line.colour.red, line.colour.green, line.colour.blue],
+        getColor: (line) =>
+          colourFor({ colour: line.colour, routeKey: routeKey(line) }, focusedKey),
         getWidth: 4,
         widthUnits: "pixels",
         widthMinPixels: 2,
@@ -93,17 +113,13 @@ export function BusMap({
         id: "stop-layer",
         data: stops,
         getPosition: (stop) => [stop.longitude, stop.latitude],
-        getFillColor: (stop) => [
-          stop.colour.red,
-          stop.colour.green,
-          stop.colour.blue,
-        ],
+        getFillColor: (stop) => colourFor(stop, focusedKey),
         getRadius: 5,
         radiusUnits: "pixels",
         pickable: true,
       }),
     ];
-  }, [lineData]);
+  }, [lineData, hiddenKeys, focusedKey]);
 
   const radiusLayer = useMemo(() => {
     return new ScatterplotLayer<{ lat: number; lng: number }>({
@@ -151,6 +167,7 @@ export function BusMap({
   return (
     <APIProvider apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY as string}>
       <Map
+        className="h-full w-full"
         {...cameraProps}
         mapId={process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID || "bus-routes-map"}
         onTilesLoaded={handleTilesLoaded}

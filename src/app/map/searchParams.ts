@@ -15,11 +15,15 @@ export function busRouteApiUrl(input: {
   searchType: string;
   searchFor: string;
   radius: string;
+  extent?: string | null;
 }) {
   const params = new URLSearchParams({
     searchType: input.searchType,
     searchFor: input.searchFor,
     radius: input.radius,
   });
+  if (input.extent === "full") {
+    params.set("extent", "full");
+  }
   return `/map/api?${params.toString()}`;
 }

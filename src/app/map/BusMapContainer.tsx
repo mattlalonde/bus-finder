@@ -2,10 +2,12 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { GetBusRouteDataResponse } from "./api/types";
 import { BusMap } from "./BusMap";
 import { LatLngPair } from "@/models/LatLngPair";
 import { fetchBusRouteData } from "./fetchBusRouteData";
+import { RouteLegend } from "./RouteLegend";
 import { busRouteApiUrl, clampRadius, readRadiusParam } from "./searchParams";
 
 const unknowResponse: GetBusRouteDataResponse = {
@@ -17,7 +19,8 @@ const unknowResponse: GetBusRouteDataResponse = {
 const queryFn = async (
   searchType?: string | null,
   searchFor?: string | null,
-  radius?: string | null
+  radius?: string | null,
+  extent?: string | null
 ) => {
   if (!searchType || !searchFor) {
     return unknowResponse;
@@ -28,6 +31,7 @@ const queryFn = async (
       searchType,
       searchFor,
       radius: radius ?? "500",
+      extent,
     })
   );
 };
@@ -37,10 +41,20 @@ export function BusMapContainer() {
   const searchType = searchParams.get("searchType");
   const searchFor = searchParams.get("searchFor");
   const radius = readRadiusParam(searchParams);
+  const extent = searchParams.get("extent") === "full" ? "full" : null;
+  const searchKey = `${searchType ?? ""}|${searchFor ?? ""}|${radius ?? ""}|${extent ?? ""}`;
+  const [trackedSearch, setTrackedSearch] = useState(searchKey);
+  const [hiddenKeys, setHiddenKeys] = useState<string[]>([]);
+  const [focusedKey, setFocusedKey] = useState<string | null>(null);
+  if (searchKey !== trackedSearch) {
+    setTrackedSearch(searchKey);
+    setHiddenKeys([]);
+    setFocusedKey(null);
+  }
 
   const { data, error, fetchStatus, isError } = useQuery<GetBusRouteDataResponse>({
-    queryKey: ["bus-route-data", { searchType, searchFor, radius }],
-    queryFn: () => queryFn(searchType, searchFor, radius),
+    queryKey: ["bus-route-data", { searchType, searchFor, radius, extent }],
+    queryFn: () => queryFn(searchType, searchFor, radius, extent),
     staleTime: Infinity, // cache results for this session
     placeholderData: (previousData) => previousData,
   });
@@ -55,9 +69,21 @@ export function BusMapContainer() {
     window.history.pushState(null, "", `?${params.toString()}`);
   };
 
+  const onToggleFullRoute = (full: boolean) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (full) {
+      params.set("extent", "full");
+    } else {
+      params.delete("extent");
+    }
+    window.history.pushState(null, "", `?${params.toString()}`);
+  };
+
+  const lineData = data?.lineData ?? unknowResponse.lineData;
+
   return (
-    <>
-      <div className="w-full h-2">
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="h-2 w-full">
         {fetchStatus === "fetching" && (
           <progress className="progress progress-primary w-full"></progress>
         )}
@@ -67,13 +93,36 @@ export function BusMapContainer() {
           {error instanceof Error ? error.message : "Could not load bus routes"}
         </p>
       )}
-      <BusMap
-        lineData={data?.lineData ?? unknowResponse.lineData}
-        lat={data?.lat ?? unknowResponse.lat}
-        lng={data?.lng ?? unknowResponse.lng}
-        radius={clampRadius(Number.parseInt(radius ?? "500", 10))}
-        onSelectLocation={onSelectLocation}
-      />
-    </>
+      <div className="flex min-h-0 flex-1 gap-4">
+        <RouteLegend
+          lineData={lineData}
+          hiddenKeys={hiddenKeys}
+          focusedKey={focusedKey}
+          fullRoute={extent === "full"}
+          onToggleHidden={(key) =>
+            setHiddenKeys((current) =>
+              current.includes(key)
+                ? current.filter((item) => item !== key)
+                : [...current, key]
+            )
+          }
+          onFocus={(key) =>
+            setFocusedKey((current) => (current === key ? null : key))
+          }
+          onToggleFullRoute={onToggleFullRoute}
+        />
+        <div className="min-h-96 min-w-0 flex-1">
+          <BusMap
+            lineData={lineData}
+            lat={data?.lat ?? unknowResponse.lat}
+            lng={data?.lng ?? unknowResponse.lng}
+            radius={clampRadius(Number.parseInt(radius ?? "500", 10))}
+            hiddenKeys={hiddenKeys}
+            focusedKey={focusedKey}
+            onSelectLocation={onSelectLocation}
+          />
+        </div>
+      </div>
+    </div>
   );
 }
