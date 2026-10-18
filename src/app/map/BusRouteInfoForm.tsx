@@ -75,7 +75,7 @@ export function BusRouteInfoForm({
             <select
               {...register("searchType")}
               id="searchType"
-              className="select select-bordered"
+              className="select"
             >
               <option value="postcode">Postcode</option>
               <option value="latlng">Lat/Lng</option>
