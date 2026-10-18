@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { BusRouteInfoForm } from "@/app/map/busRouteInfoForm";
+import { BusRouteInfoForm } from "@/app/map/BusRouteInfoForm";
 
 describe("BusRouteInfoForm", () => {
   test("Form displays default values", () => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { BusRouteInfoForm, BusRouteInfoFormValues } from "./busRouteInfoForm";
+import { BusRouteInfoForm, BusRouteInfoFormValues } from "./BusRouteInfoForm";
 
 export function BusRouteInfoFormContainer() {
   const searchParams = useSearchParams();

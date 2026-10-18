@@ -1,4 +1,4 @@
-import { BusMapContainer } from "./busMapContainer";
+import { BusMapContainer } from "./BusMapContainer";
 import { BusRouteInfoFormContainer } from "./BusRouteInfoFormContainer";
 
 export default async function Map() {

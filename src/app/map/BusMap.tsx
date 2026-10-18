@@ -8,7 +8,7 @@ import {
   MapMouseEvent,
   Marker,
 } from "@vis.gl/react-google-maps";
-import { DeckGLOverlay } from "./deckGLOverlay";
+import { DeckGLOverlay } from "./DeckGLOverlay";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ColumnLayer, PathLayer, ScatterplotLayer } from "@deck.gl/layers";
 import type { PickingInfo } from "@deck.gl/core";

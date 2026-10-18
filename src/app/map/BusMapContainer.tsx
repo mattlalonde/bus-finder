@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { GetBusRouteDataResponse } from "./api/types";
-import { BusMap } from "./busMap";
+import { BusMap } from "./BusMap";
 import { LatLngPair } from "@/models/LatLngPair";
 
 const unknowResponse: GetBusRouteDataResponse = {
