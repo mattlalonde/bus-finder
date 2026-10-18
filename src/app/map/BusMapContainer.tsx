@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { GetBusRouteDataResponse } from "./api/types";
 import { BusMap } from "./BusMap";
 import { LatLngPair } from "@/models/LatLngPair";
+import { busRouteApiUrl, clampRadius, readRadiusParam } from "./searchParams";
 
 const unknowResponse: GetBusRouteDataResponse = {
   lineData: [],
@@ -22,7 +23,11 @@ const queryFn = async (
   }
 
   const request = await fetch(
-    `/map/api?searchType=${searchType}&searchFor=${searchFor}&radius=${radius}`
+    busRouteApiUrl({
+      searchType,
+      searchFor,
+      radius: radius ?? "500",
+    })
   );
   const json = await request.json();
 
@@ -33,7 +38,7 @@ export function BusMapContainer() {
   const searchParams = useSearchParams();
   const searchType = searchParams.get("searchType");
   const searchFor = searchParams.get("searchFor");
-  const radius = searchParams.get("range");
+  const radius = readRadiusParam(searchParams);
 
   const { data, fetchStatus } = useQuery<GetBusRouteDataResponse>({
     queryKey: ["bus-route-data", { searchType, searchFor, radius }],
@@ -46,7 +51,8 @@ export function BusMapContainer() {
     const params = new URLSearchParams(searchParams.toString());
     params.set("searchType", "latlng");
     params.set("searchFor", `${lat},${lng}`);
-    params.set("range", radius?.toString() ?? "500");
+    params.set("radius", radius ?? "500");
+    params.delete("range");
 
     window.history.pushState(null, "", `?${params.toString()}`);
   };
@@ -62,7 +68,7 @@ export function BusMapContainer() {
         lineData={data?.lineData ?? unknowResponse.lineData}
         lat={data?.lat ?? unknowResponse.lat}
         lng={data?.lng ?? unknowResponse.lng}
-        radius={parseInt(radius ?? "500")}
+        radius={clampRadius(Number.parseInt(radius ?? "500", 10))}
         onSelectLocation={onSelectLocation}
       />
     </>

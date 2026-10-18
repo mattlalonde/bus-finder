@@ -13,11 +13,9 @@ describe("BusRouteInfoForm", () => {
 
     render(
       <BusRouteInfoForm
-        defaultValues={{
-          searchType: searchTypeValue,
-          searchFor: searchForValue,
-          range: radiusValue,
-        }}
+        searchType={searchTypeValue}
+        searchFor={searchForValue}
+        radius={radiusValue}
         onSubmit={vi.fn()}
       />
     );
@@ -111,7 +109,7 @@ describe("BusRouteInfoForm", () => {
     expect(submitMock).toHaveBeenCalledWith({
       searchType: searchTypeValue,
       searchFor: searchForValue,
-      range: radiusValue,
+      radius: radiusValue,
     });
   });
 });

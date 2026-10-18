@@ -6,7 +6,9 @@ import * as yup from "yup";
 import { useEffect } from "react";
 
 export type BusRouteInfoFormProps = {
-  defaultValues?: Partial<BusRouteInfoFormValues>;
+  searchType?: "postcode" | "latlng";
+  searchFor?: string;
+  radius?: number;
   onSubmit: (values: BusRouteInfoFormValues) => void;
 };
 
@@ -14,14 +16,16 @@ const schema = yup
   .object({
     searchType: yup.string().required().oneOf(["postcode", "latlng"]),
     searchFor: yup.string().required("Search For is a required field"),
-    range: yup.number().positive().min(200).max(1500).integer().required(),
+    radius: yup.number().positive().min(200).max(1500).integer().required(),
   })
   .required();
 
 export interface BusRouteInfoFormValues extends yup.InferType<typeof schema> {}
 
 export function BusRouteInfoForm({
-  defaultValues,
+  searchType,
+  searchFor,
+  radius,
   onSubmit,
 }: BusRouteInfoFormProps) {
   const {
@@ -33,21 +37,17 @@ export function BusRouteInfoForm({
   } = useForm({
     resolver: yupResolver(schema),
     defaultValues: {
-      range: defaultValues?.range ?? 500,
-      searchType: defaultValues?.searchType ?? "postcode",
-      searchFor: defaultValues?.searchFor ?? "",
+      radius: radius ?? 500,
+      searchType: searchType ?? "postcode",
+      searchFor: searchFor ?? "",
     },
   });
 
   useEffect(() => {
-    if (defaultValues) {
-      if (defaultValues.searchFor)
-        setValue("searchFor", defaultValues.searchFor);
-      if (defaultValues.searchType)
-        setValue("searchType", defaultValues.searchType);
-      if (defaultValues.range) setValue("range", defaultValues.range);
-    }
-  }, [defaultValues, setValue]);
+    if (searchFor !== undefined) setValue("searchFor", searchFor);
+    if (searchType) setValue("searchType", searchType);
+    if (radius !== undefined) setValue("radius", radius);
+  }, [searchFor, searchType, radius, setValue]);
 
   /* 
     handleSubmit will call this function with a second argument of type BaseSyntheticEvent
@@ -93,17 +93,17 @@ export function BusRouteInfoForm({
 
         <div className="flex flex-col gap-2">
           <div className="flex justify-between">
-            <label htmlFor="range">Radius</label>
+            <label htmlFor="radius">Radius</label>
             <strong>
-              <output htmlFor="radius">{`${watch("range")}m`}</output>
+              <output htmlFor="radius">{`${watch("radius")}m`}</output>
             </strong>
           </div>
 
           <div className="flex items-center gap-3">
             <span className="text-xs">200m</span>
             <input
-              {...register("range")}
-              id="range"
+              {...register("radius", { valueAsNumber: true })}
+              id="radius"
               type="range"
               min="200"
               max="1500"
