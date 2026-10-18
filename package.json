@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@deck.gl/core": "9.4.0",
+    "@deck.gl/extensions": "9.4.0",
     "@deck.gl/google-maps": "^9.0.17",
     "@deck.gl/layers": "^9.0.17",
     "@hookform/resolvers": "^3.9.1",

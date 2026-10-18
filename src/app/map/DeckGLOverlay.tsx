@@ -5,7 +5,9 @@ import { GoogleMapsOverlay } from "@deck.gl/google-maps";
 import { useApiIsLoaded, useMap } from "@vis.gl/react-google-maps";
 import { useEffect, useMemo } from "react";
 
-export function DeckGLOverlay(props: DeckProps) {
+type DeckGLOverlayProps = Pick<DeckProps, "layers" | "getTooltip">;
+
+export function DeckGLOverlay({ layers, getTooltip }: DeckGLOverlayProps) {
   const map = useMap();
   const apiIsLoaded = useApiIsLoaded();
 
@@ -17,14 +19,13 @@ export function DeckGLOverlay(props: DeckProps) {
   useEffect(() => {
     if (!map || !apiIsLoaded) return;
 
-    const p = map.getProjection();
-
     overlay.setMap(map);
     return () => overlay.setMap(null);
   }, [map, apiIsLoaded, overlay]);
 
-  useEffect(() => overlay.setProps(props), [props, overlay]);
+  useEffect(() => {
+    overlay.setProps({ layers, getTooltip });
+  }, [overlay, layers, getTooltip]);
 
-  /* overlay.setProps(props); */
   return null;
 }

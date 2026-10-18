@@ -10,7 +10,8 @@ import {
 } from "@vis.gl/react-google-maps";
 import { DeckGLOverlay } from "./DeckGLOverlay";
 import { useCallback, useMemo, useState } from "react";
-import { ColumnLayer, PathLayer, ScatterplotLayer } from "@deck.gl/layers";
+import { PathLayer, ScatterplotLayer } from "@deck.gl/layers";
+import { PathStyleExtension } from "@deck.gl/extensions";
 import type { PickingInfo } from "@deck.gl/core";
 import {
   LineData,
@@ -32,6 +33,12 @@ export interface BusMapProps {
 const INITIAL_CAMERA = {
   center: { lat: 51.517867, lng: -0.086384 },
   zoom: 15,
+};
+
+const pathStyleExtension = new PathStyleExtension({ dash: true });
+
+type MapStop = LineStop & {
+  colour: LineDataItem["colour"];
 };
 
 export function BusMap({
@@ -61,37 +68,42 @@ export function BusMap({
     []
   );
 
-  let lineWidth = 10;
-  if (cameraProps.zoom < 15 && cameraProps.zoom > 13) {
-    lineWidth = cameraProps.zoom * 2;
-  } else if (cameraProps.zoom <= 13) {
-    lineWidth = cameraProps.zoom * 4;
-  }
-
   const lineLayers = useMemo(() => {
+    const stops: MapStop[] = lineData.flatMap((line) =>
+      line.stops.map((stop) => ({ ...stop, colour: line.colour }))
+    );
+
     return [
       new PathLayer<LineDataItem>({
-        id: `path-layer`,
+        id: "path-layer",
         data: lineData,
-        getPath: (d) => d.path,
-        getColor: (d) => [d.colour.red, d.colour.green, d.colour.blue],
-        getWidth: lineWidth,
+        getPath: (line) => line.path,
+        getColor: (line) => [line.colour.red, line.colour.green, line.colour.blue],
+        getWidth: 4,
+        widthUnits: "pixels",
+        widthMinPixels: 2,
+        widthMaxPixels: 8,
+        extensions: [pathStyleExtension],
+        pickable: true,
+        getDashArray: (line: LineDataItem) =>
+          line.direction === "inbound" ? [4, 2] : [1, 0],
+        dashJustified: true,
+      } as ConstructorParameters<typeof PathLayer<LineDataItem>>[0]),
+      new ScatterplotLayer<MapStop>({
+        id: "stop-layer",
+        data: stops,
+        getPosition: (stop) => [stop.longitude, stop.latitude],
+        getFillColor: (stop) => [
+          stop.colour.red,
+          stop.colour.green,
+          stop.colour.blue,
+        ],
+        getRadius: 5,
+        radiusUnits: "pixels",
         pickable: true,
       }),
-      ...lineData.map((d) => {
-        return new ColumnLayer<LineStop>({
-          id: `column-layer-${d.lineId}-${d.branchId}`,
-          data: d.stops,
-          getFillColor: [d.colour.red, d.colour.green, d.colour.blue],
-          getPosition: (p) => [p.longitude, p.latitude],
-          pickable: true,
-          radius: 7,
-          getElevation: 10,
-          extruded: true,
-        });
-      }),
     ];
-  }, [lineData, lineWidth]);
+  }, [lineData]);
 
   const radiusLayer = useMemo(() => {
     return new ScatterplotLayer<{ lat: number; lng: number }>({
@@ -104,6 +116,24 @@ export function BusMap({
       stroked: true,
     });
   }, [lat, lng, radius]);
+
+  const layers = useMemo(
+    () => [...lineLayers, radiusLayer],
+    [lineLayers, radiusLayer]
+  );
+
+  const getTooltip = useCallback(
+    ({ object }: PickingInfo<LineDataItem | MapStop>) => {
+      if (isLineDataItem(object)) {
+        return `${object.lineName} - ${object.direction}`;
+      }
+      if (isLineStop(object)) {
+        return `Stop: ${object.name}`;
+      }
+      return null;
+    },
+    []
+  );
 
   const onClick = (e: MapMouseEvent) => {
     if (e.detail.latLng && onSelectLocation) {
@@ -130,20 +160,8 @@ export function BusMap({
         <Marker position={{ lat, lng }} />
         {mapIsReady && (
           <DeckGLOverlay
-            layers={[...lineLayers, radiusLayer]}
-            initialViewState={{
-              latitude: lat,
-              longitude: lng,
-              zoom: 15,
-            }}
-            getTooltip={({ object }: PickingInfo<LineDataItem | LineStop>) => {
-              if (isLineDataItem(object)) {
-                return `${object.lineName} - ${object.direction}`;
-              } else if (isLineStop(object)) {
-                return `Stop: ${object.name}`;
-              }
-              return null;
-            }}
+            layers={layers}
+            getTooltip={getTooltip}
           />
         )}
       </Map>
