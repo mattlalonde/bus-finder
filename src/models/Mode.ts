@@ -1,1 +1,0 @@
-export type Mode = 'bus' | 'cable-car' | 'coach' | 'cycle' | 'cycle-hire' | 'dlr' | 'elizabeth-line' | 'interchange-keep-sitting' | 'interchange-secure' | 'national-rail' | 'overground' | 'replacement-bus' | 'river-bus' | 'river-tour' | 'taxi' | 'tram' | 'tube' | 'walking';
