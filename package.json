@@ -46,6 +46,7 @@
     "daisyui": "^4.12.14",
     "eslint": "^8",
     "eslint-config-next": "15.0.2",
+    "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-storybook": "^0.10.2",
     "jsdom": "^25.0.1",
     "postcss": "^8",

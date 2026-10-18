@@ -47,7 +47,7 @@ export function BusRouteInfoForm({
         setValue("searchType", defaultValues.searchType);
       if (defaultValues.range) setValue("range", defaultValues.range);
     }
-  }, [defaultValues]);
+  }, [defaultValues, setValue]);
 
   /* 
     handleSubmit will call this function with a second argument of type BaseSyntheticEvent
@@ -83,7 +83,7 @@ export function BusRouteInfoForm({
           </div>
           {watch("searchType") === "latlng" && (
             <p className="text-sm text-gray-300">
-              Enter values separated by a comma eg 'latitude,longitude'
+              Enter values separated by a comma, for example latitude,longitude
             </p>
           )}
           {errors.searchFor && (

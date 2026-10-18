@@ -127,7 +127,7 @@ export function BusMap({
     <APIProvider apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY as string}>
       <Map
         {...cameraProps}
-        mapId="bus-routes-map"
+        mapId={process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID || "bus-routes-map"}
         onTilesLoaded={handleTilesLoaded}
         onCameraChanged={handleCameraChange}
         onClick={onClick}

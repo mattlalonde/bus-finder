@@ -21,7 +21,7 @@ export function DeckGLOverlay(props: DeckProps) {
 
     overlay.setMap(map);
     return () => overlay.setMap(null);
-  }, [map, apiIsLoaded]);
+  }, [map, apiIsLoaded, overlay]);
 
   useEffect(() => overlay.setProps(props), [props, overlay]);
 
