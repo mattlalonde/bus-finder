@@ -82,7 +82,7 @@ export function BusRouteInfoForm({
             </select>
           </div>
           {watch("searchType") === "latlng" && (
-            <p className="text-sm text-gray-300">
+            <p className="text-sm text-base-content/70">
               Enter values separated by a comma, for example latitude,longitude
             </p>
           )}

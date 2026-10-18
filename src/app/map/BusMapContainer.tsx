@@ -85,7 +85,10 @@ export function BusMapContainer() {
     <div className="flex h-full min-h-0 flex-col">
       <div className="h-2 w-full">
         {fetchStatus === "fetching" && (
-          <progress className="progress progress-primary w-full"></progress>
+          <progress
+            className="progress progress-primary w-full"
+            aria-label="Loading bus routes"
+          ></progress>
         )}
       </div>
       {isError && (
@@ -111,16 +114,26 @@ export function BusMapContainer() {
           }
           onToggleFullRoute={onToggleFullRoute}
         />
-        <div className="min-h-96 min-w-0 flex-1">
-          <BusMap
-            lineData={lineData}
-            lat={data?.lat ?? unknowResponse.lat}
-            lng={data?.lng ?? unknowResponse.lng}
-            radius={clampRadius(Number.parseInt(radius ?? "500", 10))}
-            hiddenKeys={hiddenKeys}
-            focusedKey={focusedKey}
-            onSelectLocation={onSelectLocation}
-          />
+        <div className="flex min-h-96 min-w-0 flex-1 flex-col">
+          <div className="min-h-0 flex-1">
+            <BusMap
+              lineData={lineData}
+              lat={data?.lat ?? unknowResponse.lat}
+              lng={data?.lng ?? unknowResponse.lng}
+              radius={clampRadius(Number.parseInt(radius ?? "500", 10))}
+              hiddenKeys={hiddenKeys}
+              focusedKey={focusedKey}
+              onSelectLocation={onSelectLocation}
+            />
+          </div>
+          <p className="pt-2 text-sm">
+            <a
+              href="https://tfl.gov.uk/info-for/open-data-users/"
+              className="link"
+            >
+              Powered by TfL Open Data
+            </a>
+          </p>
         </div>
       </div>
     </div>
