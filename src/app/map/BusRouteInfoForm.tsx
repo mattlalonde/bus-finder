@@ -105,9 +105,10 @@ export function BusRouteInfoForm({
               {...register("radius", { valueAsNumber: true })}
               id="radius"
               type="range"
-              min="200"
-              max="1500"
+              min={200}
+              max={1500}
               step={50}
+              defaultValue={radius ?? 500}
               className="range range-sm flex-grow"
             />
 
