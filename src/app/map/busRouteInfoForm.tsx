@@ -58,7 +58,7 @@ export function BusRouteInfoForm({
   };
 
   return (
-    <form onSubmit={handleSubmit(submit)}>
+    <form noValidate onSubmit={handleSubmit(submit)}>
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
           <label htmlFor="searchFor">Search For</label>
