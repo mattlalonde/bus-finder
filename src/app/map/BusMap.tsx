@@ -9,7 +9,7 @@ import {
   Marker,
 } from "@vis.gl/react-google-maps";
 import { DeckGLOverlay } from "./DeckGLOverlay";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ColumnLayer, PathLayer, ScatterplotLayer } from "@deck.gl/layers";
 import type { PickingInfo } from "@deck.gl/core";
 import {
@@ -44,14 +44,29 @@ export function BusMap({
   const [mapIsReady, setMapIsReady] = useState(false);
   const handleTilesLoaded = useCallback(() => setMapIsReady(true), []);
 
-  const [cameraProps, setCameraProps] =
-    useState<MapCameraProps>(INITIAL_CAMERA);
+  const [cameraProps, setCameraProps] = useState<MapCameraProps>({
+    ...INITIAL_CAMERA,
+    center: { lat, lng },
+  });
+  const [trackedCenter, setTrackedCenter] = useState({ lat, lng });
+  if (lat !== trackedCenter.lat || lng !== trackedCenter.lng) {
+    setTrackedCenter({ lat, lng });
+    setCameraProps((prev) => ({
+      ...prev,
+      center: { lat, lng },
+    }));
+  }
   const handleCameraChange = useCallback(
     (ev: MapCameraChangedEvent) => setCameraProps(ev.detail),
     []
   );
 
-  const [lineWidth, setLineWidth] = useState(10);
+  let lineWidth = 10;
+  if (cameraProps.zoom < 15 && cameraProps.zoom > 13) {
+    lineWidth = cameraProps.zoom * 2;
+  } else if (cameraProps.zoom <= 13) {
+    lineWidth = cameraProps.zoom * 4;
+  }
 
   const lineLayers = useMemo(() => {
     return [
@@ -89,26 +104,6 @@ export function BusMap({
       stroked: true,
     });
   }, [lat, lng, radius]);
-
-  /* update camera with new lat/lng props */
-  useEffect(() => {
-    setCameraProps((prev) => ({
-      ...prev,
-      center: { lat, lng },
-    }));
-  }, [lat, lng]);
-
-  /* update line width with zoom */
-  useEffect(() => {
-    let newLineWidth = 10;
-    if (cameraProps.zoom < 15 && cameraProps.zoom > 13) {
-      newLineWidth = cameraProps.zoom * 2;
-    } else if (cameraProps.zoom <= 13) {
-      newLineWidth = cameraProps.zoom * 4;
-    }
-
-    setLineWidth(newLineWidth);
-  }, [cameraProps.zoom]);
 
   const onClick = (e: MapMouseEvent) => {
     if (e.detail.latLng && onSelectLocation) {
