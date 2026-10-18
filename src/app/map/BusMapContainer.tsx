@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { GetBusRouteDataResponse } from "./api/types";
 import { BusMap } from "./BusMap";
 import { LatLngPair } from "@/models/LatLngPair";
+import { fetchBusRouteData } from "./fetchBusRouteData";
 import { busRouteApiUrl, clampRadius, readRadiusParam } from "./searchParams";
 
 const unknowResponse: GetBusRouteDataResponse = {
@@ -22,16 +23,13 @@ const queryFn = async (
     return unknowResponse;
   }
 
-  const request = await fetch(
+  return fetchBusRouteData(
     busRouteApiUrl({
       searchType,
       searchFor,
       radius: radius ?? "500",
     })
   );
-  const json = await request.json();
-
-  return json.data as GetBusRouteDataResponse;
 };
 
 export function BusMapContainer() {
@@ -40,7 +38,7 @@ export function BusMapContainer() {
   const searchFor = searchParams.get("searchFor");
   const radius = readRadiusParam(searchParams);
 
-  const { data, fetchStatus } = useQuery<GetBusRouteDataResponse>({
+  const { data, error, fetchStatus, isError } = useQuery<GetBusRouteDataResponse>({
     queryKey: ["bus-route-data", { searchType, searchFor, radius }],
     queryFn: () => queryFn(searchType, searchFor, radius),
     staleTime: Infinity, // cache results for this session
@@ -64,6 +62,11 @@ export function BusMapContainer() {
           <progress className="progress progress-primary w-full"></progress>
         )}
       </div>
+      {isError && (
+        <p className="text-error" role="alert">
+          {error instanceof Error ? error.message : "Could not load bus routes"}
+        </p>
+      )}
       <BusMap
         lineData={data?.lineData ?? unknowResponse.lineData}
         lat={data?.lat ?? unknowResponse.lat}

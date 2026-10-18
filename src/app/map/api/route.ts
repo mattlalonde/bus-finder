@@ -3,6 +3,10 @@ import { isInsideLondon, parseLatLng } from "./location";
 import { getLatLngFromPostcode } from "./postcodes";
 import { getBusRouteData } from "./tfl";
 
+function errorResponse(message: string) {
+  return Response.json({ error: message }, { status: 400 });
+}
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const searchType = searchParams.get("searchType");
@@ -12,14 +16,11 @@ export async function GET(request: Request) {
   );
 
   if (searchType !== "postcode" && searchType !== "latlng") {
-    return new Response(
-      "Search type must be postcode or latlng",
-      { status: 400 }
-    );
+    return errorResponse("Search type must be postcode or latlng");
   }
 
   if (!searchFor) {
-    return new Response("Search value is required", { status: 400 });
+    return errorResponse("Search value is required");
   }
 
   let latitude: number;
@@ -31,24 +32,20 @@ export async function GET(request: Request) {
       latitude = postcodeData.latitude;
       longitude = postcodeData.longitude;
     } catch (error) {
-      return new Response(`Could not find that postcode - ${error}`, {
-        status: 400,
-      });
+      return errorResponse(`Could not find that postcode - ${error}`);
     }
 
     if (!isInsideLondon(latitude, longitude)) {
-      return new Response("Coordinates are outside the London search area", {
-        status: 400,
-      });
+      return errorResponse("Coordinates are outside the London search area");
     }
   } else {
     const parsed = parseLatLng(searchFor);
     if (!parsed.ok) {
-      const message =
+      return errorResponse(
         parsed.reason === "outside"
           ? "Coordinates are outside the London search area"
-          : "Coordinates must be numbers separated by a comma";
-      return new Response(message, { status: 400 });
+          : "Coordinates must be numbers separated by a comma"
+      );
     }
     latitude = parsed.latitude;
     longitude = parsed.longitude;
@@ -58,8 +55,6 @@ export async function GET(request: Request) {
     const data = await getBusRouteData(latitude, longitude, radius);
     return Response.json({ data });
   } catch (error) {
-    return new Response(`Could not load bus routes - ${error}`, {
-      status: 400,
-    });
+    return errorResponse(`Could not load bus routes - ${error}`);
   }
 }

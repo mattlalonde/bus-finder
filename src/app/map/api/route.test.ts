@@ -33,9 +33,9 @@ describe("bus route API", () => {
     const response = await request("searchType=latlng&searchFor=foo,bar");
 
     expect(response.status).toBe(400);
-    expect(await response.text()).toContain(
-      "Coordinates must be numbers separated by a comma"
-    );
+    expect(await response.json()).toEqual({
+      error: "Coordinates must be numbers separated by a comma",
+    });
     expect(busRouteData).not.toHaveBeenCalled();
   });
 
@@ -43,9 +43,9 @@ describe("bus route API", () => {
     const response = await request("searchType=latlng&searchFor=0,0&radius=500");
 
     expect(response.status).toBe(400);
-    expect(await response.text()).toContain(
-      "Coordinates are outside the London search area"
-    );
+    expect(await response.json()).toEqual({
+      error: "Coordinates are outside the London search area",
+    });
     expect(busRouteData).not.toHaveBeenCalled();
   });
 
@@ -66,9 +66,35 @@ describe("bus route API", () => {
     );
 
     expect(response.status).toBe(400);
-    expect(await response.text()).toContain(
-      "Coordinates are outside the London search area"
-    );
+    expect(await response.json()).toEqual({
+      error: "Coordinates are outside the London search area",
+    });
     expect(busRouteData).not.toHaveBeenCalled();
+  });
+
+  test("returns a JSON error when the postcode cannot be found", async () => {
+    postcodeLookup.mockRejectedValue(new Error("request not ok"));
+
+    const response = await request(
+      "searchType=postcode&searchFor=ZZ99%209ZZ&radius=500"
+    );
+
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toMatchObject({
+      error: expect.stringContaining("Could not find that postcode"),
+    });
+  });
+
+  test("returns a JSON error when bus routes cannot be loaded", async () => {
+    busRouteData.mockRejectedValue(new Error("tfl unavailable"));
+
+    const response = await request(
+      "searchType=latlng&searchFor=51.5,-0.1&radius=500"
+    );
+
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toMatchObject({
+      error: expect.stringContaining("Could not load bus routes"),
+    });
   });
 });
