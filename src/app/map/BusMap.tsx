@@ -8,6 +8,7 @@ import {
   MapMouseEvent,
   Marker,
 } from "@vis.gl/react-google-maps";
+import { ConfirmSearchDialog } from "./ConfirmSearchDialog";
 import { DeckGLOverlay } from "./DeckGLOverlay";
 import { useCallback, useMemo, useState } from "react";
 import { PathLayer, ScatterplotLayer } from "@deck.gl/layers";
@@ -151,37 +152,55 @@ export function BusMap({
     []
   );
 
-  const onClick = (e: MapMouseEvent) => {
-    if (e.detail.latLng && onSelectLocation) {
-      setCameraProps((prev) => ({
-        ...prev,
-        center: {
-          lat: e.detail.latLng?.lat ?? prev.center.lat,
-          lng: e.detail.latLng?.lng ?? prev.center.lng,
-        },
-      }));
-      onSelectLocation({ lat: e.detail.latLng.lat, lng: e.detail.latLng.lng });
-    }
+  const [pendingLocation, setPendingLocation] = useState<LatLngPair | null>(
+    null
+  );
+
+  const onClick = (event: MapMouseEvent) => {
+    if (!event.detail.latLng || !onSelectLocation) return;
+    setPendingLocation({
+      lat: event.detail.latLng.lat,
+      lng: event.detail.latLng.lng,
+    });
+  };
+
+  const confirmSearch = () => {
+    if (!pendingLocation || !onSelectLocation) return;
+    const next = pendingLocation;
+    setPendingLocation(null);
+    setCameraProps((prev) => ({
+      ...prev,
+      center: next,
+    }));
+    onSelectLocation(next);
   };
 
   return (
-    <APIProvider apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY as string}>
-      <Map
-        className="h-full w-full"
-        {...cameraProps}
-        mapId={process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID || "bus-routes-map"}
-        onTilesLoaded={handleTilesLoaded}
-        onCameraChanged={handleCameraChange}
-        onClick={onClick}
+    <>
+      <APIProvider
+        apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY as string}
       >
-        <Marker position={{ lat, lng }} />
-        {mapIsReady && (
-          <DeckGLOverlay
-            layers={layers}
-            getTooltip={getTooltip}
-          />
-        )}
-      </Map>
-    </APIProvider>
+        <Map
+          className="h-full w-full"
+          {...cameraProps}
+          mapId={
+            process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID || "bus-routes-map"
+          }
+          onTilesLoaded={handleTilesLoaded}
+          onCameraChanged={handleCameraChange}
+          onClick={onClick}
+        >
+          <Marker position={{ lat, lng }} />
+          {mapIsReady && (
+            <DeckGLOverlay layers={layers} getTooltip={getTooltip} />
+          )}
+        </Map>
+      </APIProvider>
+      <ConfirmSearchDialog
+        open={pendingLocation !== null}
+        onConfirm={confirmSearch}
+        onCancel={() => setPendingLocation(null)}
+      />
+    </>
   );
 }
