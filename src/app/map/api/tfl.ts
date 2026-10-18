@@ -4,6 +4,17 @@ import { PlaceResponse } from "@/models/Place";
 import { parseToRgb } from "polished";
 import { GetBusRouteDataResponse } from "./types";
 
+const TFL_CACHE = { next: { revalidate: 3600 } } as const;
+
+function withAppKey(url: string) {
+  const appKey = process.env.TFL_APP_KEY;
+  if (!appKey) return url;
+
+  const parsed = new URL(url);
+  parsed.searchParams.set("app_key", appKey);
+  return parsed.toString();
+}
+
 export async function getBusRouteData(
   lat: number,
   lng: number,
@@ -14,8 +25,12 @@ export async function getBusRouteData(
     new Set(placeData.places.flatMap((p) => p.lines.map((l) => l.id)))
   );
 
-  // TODO: refactor so calls to getLineData can be cached
-  const lineResponses = await Promise.all(lineIds.map((id) => getLineData(id)));
+  const lineResults = await Promise.allSettled(
+    lineIds.map((id) => getLineData(id))
+  );
+  const lineResponses = lineResults.flatMap((result) =>
+    result.status === "fulfilled" ? [result.value] : []
+  );
   const lineCount = lineResponses.length;
   const hueGap = 360 / lineCount;
 
@@ -51,7 +66,7 @@ export async function getBusRouteData(
 async function getPlaceData(lat: number, lng: number, distance: number = 500) {
   const requestUrl = `https://api.tfl.gov.uk/Place?radius=${distance}&type=NaptanPublicBusCoachTram&activeOnly=true&lat=${lat}&lon=${lng}`;
 
-  const res = await fetch(requestUrl);
+  const res = await fetch(withAppKey(requestUrl), TFL_CACHE);
   if (!res.ok) {
     throw new Error("Failed to fetch place data");
   }
@@ -62,9 +77,9 @@ async function getPlaceData(lat: number, lng: number, distance: number = 500) {
 async function getLineData(id: string, direction: string = "all") {
   const requestUrl = `https://api.tfl.gov.uk/Line/${id}/Route/Sequence/${direction}`;
 
-  const res = await fetch(requestUrl);
+  const res = await fetch(withAppKey(requestUrl), TFL_CACHE);
   if (!res.ok) {
-    throw new Error("Failed to fetch place data");
+    throw new Error("Failed to fetch line data");
   }
 
   return res.json() as Promise<LineResponse>;
