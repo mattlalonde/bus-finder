@@ -22,7 +22,7 @@ import {
   isLineStop,
 } from "@/models/LineMap";
 import { LatLngPair } from "@/models/LatLngPair";
-import { routeKey } from "./legendRows";
+import { routeKey, visibleLineData } from "./legendRows";
 
 export interface BusMapProps {
   lineData: LineData;
@@ -44,7 +44,10 @@ type MapStop = LineStop & {
   routeKey: string;
 };
 
-function colourFor(line: { colour: LineDataItem["colour"]; routeKey: string }, focusedKey: string | null) {
+function colourFor(
+  line: { colour: LineDataItem["colour"]; routeKey: string },
+  focusedKey: string | null
+) {
   const alpha = !focusedKey || line.routeKey === focusedKey ? 255 : 70;
   return [line.colour.red, line.colour.green, line.colour.blue, alpha] as const;
 }
@@ -56,10 +59,12 @@ export function BusMap({
   radius,
   hiddenKeys = [],
   focusedKey = null,
+  hoveredKey = null,
   onSelectLocation,
 }: BusMapProps & {
   hiddenKeys?: string[];
   focusedKey?: string | null;
+  hoveredKey?: string | null;
 }) {
   const [mapIsReady, setMapIsReady] = useState(false);
   const handleTilesLoaded = useCallback(() => setMapIsReady(true), []);
@@ -82,9 +87,8 @@ export function BusMap({
   );
 
   const lineLayers = useMemo(() => {
-    const visibleLines = lineData.filter(
-      (line) => !hiddenKeys.includes(routeKey(line))
-    );
+    const visibleLines = visibleLineData(lineData, hiddenKeys, hoveredKey);
+    const emphasisKey = hoveredKey ?? focusedKey;
     const stops: MapStop[] = visibleLines.flatMap((line) =>
       line.stops.map((stop) => ({
         ...stop,
@@ -99,7 +103,10 @@ export function BusMap({
         data: visibleLines,
         getPath: (line) => line.path,
         getColor: (line) =>
-          colourFor({ colour: line.colour, routeKey: routeKey(line) }, focusedKey),
+          colourFor(
+            { colour: line.colour, routeKey: routeKey(line) },
+            emphasisKey
+          ),
         getWidth: 4,
         widthUnits: "pixels",
         widthMinPixels: 2,
@@ -114,13 +121,13 @@ export function BusMap({
         id: "stop-layer",
         data: stops,
         getPosition: (stop) => [stop.longitude, stop.latitude],
-        getFillColor: (stop) => colourFor(stop, focusedKey),
+        getFillColor: (stop) => colourFor(stop, emphasisKey),
         getRadius: 5,
         radiusUnits: "pixels",
         pickable: true,
       }),
     ];
-  }, [lineData, hiddenKeys, focusedKey]);
+  }, [lineData, hiddenKeys, focusedKey, hoveredKey]);
 
   const radiusLayer = useMemo(() => {
     return new ScatterplotLayer<{ lat: number; lng: number }>({

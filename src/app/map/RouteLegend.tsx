@@ -12,6 +12,7 @@ export function RouteLegend({
   onDeselectAll,
   onSelectAll,
   onFocus,
+  onHover,
   onToggleFullRoute,
 }: {
   lineData: LineData;
@@ -22,6 +23,7 @@ export function RouteLegend({
   onDeselectAll: (keys: string[]) => void;
   onSelectAll: () => void;
   onFocus: (key: string) => void;
+  onHover: (key: string | null) => void;
   onToggleFullRoute: (full: boolean) => void;
 }) {
   const rows = legendRows(lineData);
@@ -67,9 +69,11 @@ export function RouteLegend({
               return (
                 <li
                   key={row.key}
-                  className={`flex items-center gap-2 rounded-box px-1 py-1 ${
+                  className={`flex items-center gap-2 rounded-box px-1 py-1 hover:bg-base-200 ${
                     focused ? "bg-base-200" : ""
                   }`}
+                  onMouseEnter={() => onHover(row.key)}
+                  onMouseLeave={() => onHover(null)}
                 >
                   <input
                     type="checkbox"

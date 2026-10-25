@@ -46,10 +46,12 @@ export function BusMapContainer() {
   const [trackedSearch, setTrackedSearch] = useState(searchKey);
   const [hiddenKeys, setHiddenKeys] = useState<string[]>([]);
   const [focusedKey, setFocusedKey] = useState<string | null>(null);
+  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   if (searchKey !== trackedSearch) {
     setTrackedSearch(searchKey);
     setHiddenKeys([]);
     setFocusedKey(null);
+    setHoveredKey(null);
   }
 
   const { data, error, fetchStatus, isError } = useQuery<GetBusRouteDataResponse>({
@@ -114,6 +116,7 @@ export function BusMapContainer() {
           onFocus={(key) =>
             setFocusedKey((current) => (current === key ? null : key))
           }
+          onHover={setHoveredKey}
           onToggleFullRoute={onToggleFullRoute}
         />
         <div className="flex min-h-96 min-w-0 flex-1 flex-col">
@@ -125,6 +128,7 @@ export function BusMapContainer() {
               radius={clampRadius(Number.parseInt(radius ?? "500", 10))}
               hiddenKeys={hiddenKeys}
               focusedKey={focusedKey}
+              hoveredKey={hoveredKey}
               onSelectLocation={onSelectLocation}
             />
           </div>

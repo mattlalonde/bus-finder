@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { LineDataItem } from "@/models/LineMap";
-import { legendRows } from "./legendRows";
+import { legendRows, visibleLineData } from "./legendRows";
 
 function line(overrides: Partial<LineDataItem> = {}): LineDataItem {
   return {
@@ -59,5 +59,22 @@ describe("legend rows", () => {
         direction: "inbound",
       }),
     ]);
+  });
+});
+
+describe("visible line data", () => {
+  const outbound = line();
+  const inbound = line({ direction: "inbound" });
+
+  test("hides routes that are unchecked", () => {
+    expect(visibleLineData([outbound, inbound], ["73:inbound"], null)).toEqual([
+      outbound,
+    ]);
+  });
+
+  test("shows only the hovered route", () => {
+    expect(
+      visibleLineData([outbound, inbound], ["73:outbound"], "73:outbound")
+    ).toEqual([outbound]);
   });
 });
