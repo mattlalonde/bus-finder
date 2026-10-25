@@ -109,6 +109,8 @@ export function BusMapContainer() {
                 : [...current, key]
             )
           }
+          onDeselectAll={setHiddenKeys}
+          onSelectAll={() => setHiddenKeys([])}
           onFocus={(key) =>
             setFocusedKey((current) => (current === key ? null : key))
           }
