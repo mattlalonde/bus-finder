@@ -33,7 +33,7 @@ export default function RootLayout({
                 <ThemeToggle />
               </div>
             </header>
-            <main className="flex flex-grow flex-col p-5">{children}</main>
+            <main className="flex min-h-0 flex-grow flex-col p-5">{children}</main>
           </div>
         </ReactQueryProvider>
       </body>
