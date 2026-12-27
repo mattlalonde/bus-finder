@@ -1,12 +1,17 @@
-import { BusMapContainer } from "./busMapContainer";
+import { Suspense } from "react";
+import { BusMapContainer } from "./BusMapContainer";
 import { BusRouteInfoFormContainer } from "./BusRouteInfoFormContainer";
 
-export default async function Map() {
+export default function Map() {
   return (
-    <div className="w-full flex flex-col gap-5 grow justify-items-start">
-      <BusRouteInfoFormContainer />
-      <div className="h-full min-h-96 w-full">
-        <BusMapContainer />
+    <div className="flex min-h-0 w-full flex-1 flex-col gap-5">
+      <Suspense fallback={null}>
+        <BusRouteInfoFormContainer />
+      </Suspense>
+      <div className="flex min-h-0 w-full flex-1 flex-col">
+        <Suspense fallback={null}>
+          <BusMapContainer />
+        </Suspense>
       </div>
     </div>
   );

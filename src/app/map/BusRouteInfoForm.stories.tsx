@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/nextjs";
 
-import { BusRouteInfoForm } from "./busRouteInfoForm";
-import { fn } from "@storybook/test";
+import { BusRouteInfoForm } from "./BusRouteInfoForm";
+import { fn } from "storybook/test";
 
 const meta: Meta<typeof BusRouteInfoForm> = {
   component: BusRouteInfoForm,

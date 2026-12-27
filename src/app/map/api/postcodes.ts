@@ -1,6 +1,6 @@
 export async function getLatLngFromPostcode(postcode: string) {
   const postcodeDataRequest = await fetch(
-    `https://api.postcodes.io/postcodes/${postcode}`
+    `https://api.postcodes.io/postcodes/${encodeURIComponent(postcode)}`
   );
 
   if (!postcodeDataRequest.ok) {

@@ -1,23 +1,28 @@
-import { getBusRouteData } from "./tfl";
+import { clampRadius, DEFAULT_RADIUS } from "../searchParams";
+import { isInsideLondon, parseLatLng } from "./location";
 import { getLatLngFromPostcode } from "./postcodes";
+import { getBusRouteData, RouteExtent } from "./tfl";
+
+function errorResponse(message: string) {
+  return Response.json({ error: message }, { status: 400 });
+}
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const searchType = searchParams.get("searchType");
   const searchFor = searchParams.get("searchFor");
-  const radius = parseInt(searchParams.get("radius") ?? "500");
+  const extent: RouteExtent =
+    searchParams.get("extent") === "full" ? "full" : "radius";
+  const radius = clampRadius(
+    Number.parseInt(searchParams.get("radius") ?? `${DEFAULT_RADIUS}`, 10)
+  );
 
   if (searchType !== "postcode" && searchType !== "latlng") {
-    return new Response(
-      "Error: incorrect value for search type. It should be one of 'postcode' or 'latlng",
-      { status: 400 }
-    );
+    return errorResponse("Search type must be postcode or latlng");
   }
 
   if (!searchFor) {
-    return new Response("Error: must provide value to seearch for", {
-      status: 400,
-    });
+    return errorResponse("Search value is required");
   }
 
   let latitude: number;
@@ -29,22 +34,29 @@ export async function GET(request: Request) {
       latitude = postcodeData.latitude;
       longitude = postcodeData.longitude;
     } catch (error) {
-      return new Response(`Error: could not get postcode data - ${error}`, {
-        status: 400,
-      });
+      return errorResponse(`Could not find that postcode - ${error}`);
+    }
+
+    if (!isInsideLondon(latitude, longitude)) {
+      return errorResponse("Coordinates are outside the London search area");
     }
   } else {
-    const latlngParts = searchFor.split(",");
-    latitude = parseFloat(latlngParts[0]);
-    longitude = parseFloat(latlngParts[1]);
+    const parsed = parseLatLng(searchFor);
+    if (!parsed.ok) {
+      return errorResponse(
+        parsed.reason === "outside"
+          ? "Coordinates are outside the London search area"
+          : "Coordinates must be numbers separated by a comma"
+      );
+    }
+    latitude = parsed.latitude;
+    longitude = parsed.longitude;
   }
 
   try {
-    const data = await getBusRouteData(latitude, longitude, radius);
+    const data = await getBusRouteData(latitude, longitude, radius, extent);
     return Response.json({ data });
   } catch (error) {
-    return new Response(`Error: could not get bus route data - ${error}`, {
-      status: 400,
-    });
+    return errorResponse(`Could not load bus routes - ${error}`);
   }
 }

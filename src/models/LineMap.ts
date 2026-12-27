@@ -1,4 +1,4 @@
-import { RgbColor } from "polished/lib/types/color";
+import { RgbColour } from "@/app/map/api/colour";
 
 export type LineStop = {
   type: "line-stop";
@@ -7,8 +7,13 @@ export type LineStop = {
   longitude: number;
 };
 
-export function isLineStop(value: any): value is LineStop {
-  return value?.type && value.type === "line-stop";
+export function isLineStop(value: unknown): value is LineStop {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "type" in value &&
+    value.type === "line-stop"
+  );
 }
 
 export type LineDataItem = {
@@ -17,13 +22,18 @@ export type LineDataItem = {
   lineName: string;
   branchId: number;
   direction: string;
-  colour: RgbColor;
+  colour: RgbColour;
   path: [longitude: number, latitude: number][];
   stops: LineStop[];
 };
 
-export function isLineDataItem(value: any): value is LineDataItem {
-  return value?.type && value.type === "line-data-item";
+export function isLineDataItem(value: unknown): value is LineDataItem {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "type" in value &&
+    value.type === "line-data-item"
+  );
 }
 
 export type LineData = LineDataItem[];

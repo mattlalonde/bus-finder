@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { BusRouteInfoForm } from "./busRouteInfoForm";
+import { BusRouteInfoForm } from "@/app/map/BusRouteInfoForm";
 
 describe("BusRouteInfoForm", () => {
   test("Form displays default values", () => {
@@ -13,11 +13,9 @@ describe("BusRouteInfoForm", () => {
 
     render(
       <BusRouteInfoForm
-        defaultValues={{
-          searchType: searchTypeValue,
-          searchFor: searchForValue,
-          range: radiusValue,
-        }}
+        searchType={searchTypeValue}
+        searchFor={searchForValue}
+        radius={radiusValue}
         onSubmit={vi.fn()}
       />
     );
@@ -78,7 +76,7 @@ describe("BusRouteInfoForm", () => {
     const searchFor = screen.getByLabelText("Search For");
     const submitButton = screen.getByRole("button", { name: "Search" });
 
-    userEvent.clear(searchFor);
+    await userEvent.clear(searchFor);
 
     await userEvent.click(submitButton);
 
@@ -111,7 +109,7 @@ describe("BusRouteInfoForm", () => {
     expect(submitMock).toHaveBeenCalledWith({
       searchType: searchTypeValue,
       searchFor: searchForValue,
-      range: radiusValue,
+      radius: radiusValue,
     });
   });
 });
